@@ -31,3 +31,11 @@ dist-ssr
 *.sln
 *.sw?
 *.zip
+
+# Developer/local files
+*.md
+*.env
+.env*
+*.yml
+*.yaml
+*.log

@@ -5,11 +5,64 @@ import {
   FaUserSlash, FaUserPlus, FaUpload, FaSearch, FaTrashAlt, FaHeart
 } from 'react-icons/fa';
 import './App.css';
+import './mint-ui/mint.css';
 
 // Custom sub-components
 import AdBanner from './components/AdBanner';
 import DeveloperApps from './components/DeveloperApps';
 import PrivacyPolicy from './components/PrivacyPolicy';
+import { MintFooter, SponsorCard, DonateCard, ToolGuide } from './mint-ui';
+
+const GUIDE_SECTIONS = [
+  {
+    heading: 'What InstaMint analyses',
+    body: 'InstaMint reads the Instagram data export you request from Instagram and turns it into readable lists: accounts that do not follow you back, accounts you do not follow back, pending requests, blocked accounts, received requests, search history, ads you viewed and login activity. The files are parsed in your browser.',
+  },
+  {
+    heading: 'How to download your Instagram data',
+    body: 'Open Instagram, go to Account Centre, then Your information and download your information. Choose the JSON format rather than HTML so the analyzer can read it. Select at least followers and following, and add the other categories if you want the engagement and activity views. Instagram prepares the export and emails a download link, which can take minutes to hours.',
+  },
+  {
+    heading: 'Reading the unfollower list correctly',
+    body: 'A missing follow can be temporary. Accounts can deactivate, restrict, or change privacy settings without unfollowing you. Treat the list as a snapshot of the export date, not a live view. If a name matters, check the profile directly before drawing conclusions.',
+  },
+  {
+    heading: 'Privacy: why local parsing matters',
+    body: 'Your export contains personal data about other people. InstaMint processes the JSON locally and does not upload the files or the resulting lists to a server. That keeps the data on your device, but it also means you should delete the export and any downloaded summaries when you are finished.',
+  },
+  {
+    heading: 'Pending, blocked and received requests',
+    body: 'Pending requests are accounts waiting for you to accept or decline. Blocked accounts are accounts you have blocked. Received requests show incoming follow requests that have not been accepted. Review these lists periodically to keep your account tidy and to spot accounts you no longer recognise.',
+  },
+  {
+    heading: 'What the tool cannot do',
+    body: 'InstaMint cannot log in to Instagram, follow or unfollow accounts for you, or fetch live data. It only reads the export you provide. Automated actions violate Instagram terms and can get an account restricted, so the tool deliberately stops at analysis.',
+  },
+];
+
+const GUIDE_FAQS = [
+  {
+    q: 'Is InstaMint free?',
+    a: 'Yes. The analyzer and all list views are free. The site may show labelled ads or sponsor messages to cover hosting costs.',
+  },
+  {
+    q: 'Does InstaMint see my Instagram password?',
+    a: 'No. There is no Instagram login. You download your own data export and open it locally in the browser.',
+  },
+  {
+    q: 'Are my files uploaded?',
+    a: 'No. The JSON export is parsed in your browser and is not sent to us.',
+  },
+  {
+    q: 'Why is someone missing from the unfollower list?',
+    a: 'The list reflects the moment you exported your data. Deactivated, restricted or newly private accounts can change the result. Check the profile directly if it matters.',
+  },
+  {
+    q: 'Can it unfollow people automatically?',
+    a: 'No. Automated actions break Instagram terms and risk account restrictions. InstaMint only helps you review the data.',
+  },
+];
+
 
 function App() {
   const [activeTab, setActiveTab] = useState('analyzer');
@@ -21,7 +74,14 @@ function App() {
   const [searchHistory, setSearchHistory] = useState([]);
   const [adsViewed, setAdsViewed] = useState([]);
   const [loginActivity, setLoginActivity] = useState([]);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('mint-theme') || localStorage.getItem('darkMode');
+      if (saved === 'dark' || saved === 'true') return true;
+      if (saved === 'light' || saved === 'false') return false;
+    } catch { /* storage unavailable */ }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  });
   const [showFollowers, setShowFollowers] = useState(true);
   const [showFollowing, setShowFollowing] = useState(true);
   const [showPending, setShowPending] = useState(true);
@@ -68,6 +128,15 @@ function App() {
       ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 100);
   };
+
+  // Mirror the theme into the shared Mint attributes and persist the choice.
+  useEffect(() => {
+    const value = darkMode ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-mint-theme', value);
+    document.documentElement.setAttribute('data-theme', value);
+    localStorage.setItem('mint-theme', value);
+    localStorage.setItem('darkMode', JSON.stringify(darkMode));
+  }, [darkMode]);
 
   // Local Storage Helpers
   const saveToLocalStorage = (key, data) => {
@@ -1377,12 +1446,9 @@ function App() {
             >
               Recommended Apps
             </button>
-            <button
-              onClick={() => setActiveTab('privacy')}
-              className={`nav-tab-btn ${activeTab === 'privacy' ? 'active' : ''}`}
-            >
+            <a className="nav-tab-btn" href="/privacy.html">
               Privacy Policy
-            </button>
+            </a>
           </nav>
 
           <div className="header-right">
@@ -2363,6 +2429,36 @@ function App() {
         />
       </div>
 
+      <div className="mint-container" style={{ paddingBottom: 26 }}>
+        <div className="mint-grid mint-grid-2">
+          <SponsorCard
+            title="Reach an audience that cares about privacy"
+            description="InstaMint users are reviewing their own social data. A privacy, security or creator-tool sponsor fits naturally here."
+            cta="Ask about placement"
+          />
+          <DonateCard />
+        </div>
+      </div>
+
+      <ToolGuide
+        id="guide"
+        eyebrow="Instagram export guide"
+        title="How to read your Instagram export without giving away your data"
+        intro="InstaMint turns an official Instagram data export into readable lists. This guide covers how to request the export, what each list means and why local parsing matters."
+        sections={GUIDE_SECTIONS}
+        faqs={GUIDE_FAQS}
+        related={[
+          { label: 'PassGen password generator', href: 'https://passgen-tools.vercel.app/' },
+          { label: 'Image Studio', href: 'https://image-editor-studio.netlify.app/' },
+          { label: 'DevMint developer tools', href: 'https://devmint-tools.vercel.app/' },
+        ]}
+      />
+
+      <MintFooter
+        brand="InstaMint"
+        description="A private Instagram export analyzer for unfollowers, pending requests and activity. Files stay in your browser."
+      />
+
       <footer className="app-footer">
         <div className="footer-content">
           <div className="footer-links">
@@ -2384,12 +2480,15 @@ function App() {
             >
               Recommended Apps
             </button>
-            <button
-              className={`footer-link-btn ${activeTab === 'privacy' ? 'active' : ''}`}
-              onClick={() => { setActiveTab('privacy'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            >
+            <a className="footer-link-btn" href="/privacy.html">
               Privacy Policy
-            </button>
+            </a>
+            <a className="footer-link-btn" href="/terms.html">
+              Terms
+            </a>
+            <a className="footer-link-btn" href="/contact.html">
+              Contact
+            </a>
           </div>
 
           <div className="footer-signature">

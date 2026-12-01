@@ -1,57 +1,45 @@
 import React from 'react';
-import { FaExternalLinkAlt, FaClipboardList, FaFont, FaKey, FaNewspaper, FaCode, FaInstagram, FaChrome } from 'react-icons/fa';
+import {
+  FaExternalLinkAlt,
+  FaClipboardList,
+  FaFont,
+  FaKey,
+  FaNewspaper,
+  FaCode,
+  FaInstagram,
+  FaImage,
+  FaUserTie,
+  FaUsers,
+  FaWallet,
+  FaHome,
+} from 'react-icons/fa';
+import { getAllApps } from '../mint-ui/all-apps';
 
-const APPS = [
-  {
-    title: 'Code Formatter',
-    description: 'Format your code snippets with a simple interface supporting multiple languages and themes.',
-    url: 'https://devmint-tools.vercel.app/',
-    tag: 'Developer',
-    icon: <FaCode size={20} className="app-icon-blue" />
-  },
-  {
-    title: 'Password Manager',
-    description: 'Generate secure passwords and manage them in a local vault with simple import/export support.',
-    url: 'https://passgen-tools.vercel.app/',
-    tag: 'Security',
-    icon: <FaKey size={20} className="app-icon-emerald" />
-  },
-  {
-    title: 'Word Utils',
-    description: 'A handy suite of text and word utilities for quick formatting, cleanup, and content edits.',
-    url: 'https://textmint.netlify.app/',
-    tag: 'Text Helper',
-    icon: <FaFont size={20} className="app-icon-purple" />
-  },
-  {
-    title: 'Task Manager',
-    description: 'Plan your day with a clean task board for creating, tracking, and completing daily to-dos.',
-    url: 'https://taskmint-tools.vercel.app/',
-    tag: 'Productivity',
-    icon: <FaClipboardList size={22} className="app-icon-blue" />
-  },
-  {
-    title: 'NewsPulse',
-    description: 'Read latest headlines by category with a responsive news reader featuring bookmarks and dark mode.',
-    url: 'https://getyournewspulse.netlify.app/',
-    tag: 'Information',
-    icon: <FaNewspaper size={20} className="app-icon-amber" />
-  },
-  {
-    title: 'Chrome Extension',
-    description: 'Access all your favorite developer, social, and security utilities instantly from your browser toolbar.',
-    url: 'https://github.com/rahilshah3105',
-    tag: 'Extension',
-    icon: <FaChrome size={20} className="app-icon-rose" />
-  },
-];
+const ICONS = {
+  code: <FaCode size={20} className="app-icon-blue" />,
+  password: <FaKey size={20} className="app-icon-emerald" />,
+  tasks: <FaClipboardList size={20} className="app-icon-blue" />,
+  text: <FaFont size={20} className="app-icon-purple" />,
+  instagram: <FaInstagram size={20} className="app-icon-rose" />,
+  news: <FaNewspaper size={20} className="app-icon-amber" />,
+  image: <FaImage size={20} className="app-icon-blue" />,
+  portfolio: <FaUserTie size={20} className="app-icon-blue" />,
+  chintamani: <FaUsers size={20} className="app-icon-emerald" />,
+  salary: <FaWallet size={20} className="app-icon-purple" />,
+  shree: <FaHome size={20} className="app-icon-amber" />,
+};
+
+const APPS = getAllApps().map((app) => ({
+  ...app,
+  icon: ICONS[app.iconKey] || <FaExternalLinkAlt size={20} className="app-icon-blue" />,
+}));
 
 export default function DeveloperApps() {
   return (
     <div className="apps-page">
       <header className="apps-header">
-        <h2>Recommended Apps</h2>
-        <p>A curated list of external tools and platforms that pair nicely with your productivity stack.</p>
+        <h2>All Projects</h2>
+        <p>Every active project in the workspace. Local links open the running dev servers; deployed links open the live sites.</p>
       </header>
 
       <div className="apps-grid">
