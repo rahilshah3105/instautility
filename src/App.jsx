@@ -11,7 +11,8 @@ import './mint-ui/mint.css';
 import AdBanner from './components/AdBanner';
 import DeveloperApps from './components/DeveloperApps';
 import PrivacyPolicy from './components/PrivacyPolicy';
-import { MintFooter, SponsorCard, DonateCard, ToolGuide } from './mint-ui';
+import { MintFooter, SponsorCard, ToolGuide } from './mint-ui';
+// import { DonateCard } from './mint-ui'; // Donate section temporarily disabled
 
 const GUIDE_SECTIONS = [
   {
@@ -2430,13 +2431,13 @@ function App() {
       </div>
 
       <div className="mint-container" style={{ paddingBottom: 26 }}>
-        <div className="mint-grid mint-grid-2">
+        <div className="mint-grid">
           <SponsorCard
             title="Reach an audience that cares about privacy"
             description="InstaMint users are reviewing their own social data. A privacy, security or creator-tool sponsor fits naturally here."
             cta="Ask about placement"
           />
-          <DonateCard />
+          {/* <DonateCard /> — donate section temporarily disabled */}
         </div>
       </div>
 

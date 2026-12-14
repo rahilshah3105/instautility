@@ -1502,14 +1502,18 @@ body {
   
   .header-nav {
     width: 100%;
-    justify-content: space-around;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    border-radius: 16px;
   }
   
   .nav-tab-btn {
     padding: 6px 12px;
-    font-size: 0.8rem;
-    flex: 1;
+    font-size: 0.78rem;
+    flex: 1 1 auto;
     text-align: center;
+    white-space: nowrap;
   }
   
   .footer-content {
