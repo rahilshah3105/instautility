@@ -10,6 +10,7 @@ import './mint-ui/mint.css';
 // Custom sub-components
 import AdBanner from './components/AdBanner';
 import DeveloperApps from './components/DeveloperApps';
+import InstaCreatorStudio from './components/InstaCreatorStudio';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import { MintFooter, SponsorCard, ToolGuide } from './mint-ui';
 // import { DonateCard } from './mint-ui'; // Donate section temporarily disabled
@@ -1442,6 +1443,12 @@ function App() {
               Engagement Hub
             </button>
             <button
+              onClick={() => setActiveTab('creator')}
+              className={`nav-tab-btn ${activeTab === 'creator' ? 'active' : ''}`}
+            >
+              Creator Studio
+            </button>
+            <button
               onClick={() => setActiveTab('apps')}
               className={`nav-tab-btn ${activeTab === 'apps' ? 'active' : ''}`}
             >
@@ -2420,6 +2427,7 @@ function App() {
           </div>
         )}
 
+        {activeTab === 'creator' && <InstaCreatorStudio />}
         {activeTab === 'apps' && <DeveloperApps />}
         {activeTab === 'privacy' && <PrivacyPolicy />}
 
