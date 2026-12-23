@@ -1477,11 +1477,13 @@ function App() {
         </div>
         <p className="subtitle">Discover who's not following you back and more</p>
       </header>      <div className="dashboard-container">
+        {/* Top AdBanner temporarily disabled
         <AdBanner
           client={import.meta.env.VITE_ADSENSE_CLIENT_ID}
           slot={import.meta.env.VITE_ADSENSE_TOP_SLOT}
           mode={darkMode ? 'dark' : 'light'}
         />
+        */}
 
         {activeTab === 'analyzer' && (
           <>
@@ -2431,13 +2433,16 @@ function App() {
         {activeTab === 'apps' && <DeveloperApps />}
         {activeTab === 'privacy' && <PrivacyPolicy />}
 
+        {/* Bottom AdBanner temporarily disabled
         <AdBanner
           client={import.meta.env.VITE_ADSENSE_CLIENT_ID}
           slot={import.meta.env.VITE_ADSENSE_BOTTOM_SLOT}
           mode={darkMode ? 'dark' : 'light'}
         />
+        */}
       </div>
 
+      {/* SponsorCard & DonateCard temporarily disabled
       <div className="mint-container" style={{ paddingBottom: 26 }}>
         <div className="mint-grid">
           <SponsorCard
@@ -2445,9 +2450,10 @@ function App() {
             description="InstaMint users are reviewing their own social data. A privacy, security or creator-tool sponsor fits naturally here."
             cta="Ask about placement"
           />
-          {/* <DonateCard /> — donate section temporarily disabled */}
+          <DonateCard />
         </div>
       </div>
+      */}
 
       <ToolGuide
         id="guide"
