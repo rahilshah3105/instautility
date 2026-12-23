@@ -1475,7 +1475,6 @@ function App() {
             </button>
           </div>
         </div>
-        <p className="subtitle">Discover who's not following you back and more</p>
       </header>      <div className="dashboard-container">
         {/* Top AdBanner temporarily disabled
         <AdBanner
