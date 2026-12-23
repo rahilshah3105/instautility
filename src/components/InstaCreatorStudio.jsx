@@ -34,9 +34,92 @@ const HOOK_TEMPLATES = [
   'Save this before your next [Event/Post] — step-by-step checklist:',
 ];
 
+function encodeWavFromAudioBuffer(audioBuffer) {
+  const numCh = Math.min(2, audioBuffer.numberOfChannels);
+  const sampleRate = audioBuffer.sampleRate;
+  const len = audioBuffer.length;
+  const buffer = new ArrayBuffer(44 + len * numCh * 2);
+  const view = new DataView(buffer);
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + len * numCh * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numCh, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * numCh * 2, true);
+  view.setUint16(32, numCh * 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, len * numCh * 2, true);
+  let offset = 44;
+  for (let i = 0; i < len; i++) {
+    for (let c = 0; c < numCh; c++) {
+      const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(c)[i]));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      offset += 2;
+    }
+  }
+  return new Blob([view], { type: 'audio/wav' });
+}
+
 export default function InstaCreatorStudio() {
-  const [tool, setTool] = useState('grid');
+  const [tool, setTool] = useState('downloader');
   const [copied, setCopied] = useState('');
+
+  // 0. Reel Link Downloader (Multi-Format)
+  const [reelUrl, setReelUrl] = useState('');
+  const [dlBusy, setDlBusy] = useState(false);
+  const [dlFormat, setDlFormat] = useState('mp4');
+  const [dlData, setDlData] = useState(null);
+  const [dlError, setDlError] = useState('');
+  const [localVideoUrl, setLocalVideoUrl] = useState('');
+
+  const fetchReel = async (e) => {
+    e.preventDefault();
+    setDlError('');
+    setDlData(null);
+    const trimmed = reelUrl.trim();
+    if (!/^https:\/\/(www\.)?instagram\.com\/(reel|reels|p|tv)\//i.test(trimmed)) {
+      setDlError('Paste a valid public Instagram Reel or Post URL (e.g. https://www.instagram.com/reel/...).');
+      return;
+    }
+    setDlBusy(true);
+    const apiBase = import.meta.env.VITE_MEDIA_API_URL || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://127.0.0.1:5189' : 'https://mintkit.onrender.com');
+    try {
+      const r = await fetch(`${apiBase}/api/media/instagram?url=${encodeURIComponent(trimmed)}`);
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        setDlError(data.error || 'Instagram blocked unauthenticated access (login wall or rate limit).');
+      } else {
+        setDlData(data);
+      }
+    } catch {
+      setDlError('Could not reach media inspector backend. You can still load a saved Reel file below to extract Audio (.WAV) or WebM.');
+    } finally {
+      setDlBusy(false);
+    }
+  };
+
+  const extractAudioFromUrl = async (srcUrl, name = 'instagram-reel-audio') => {
+    try {
+      const resp = await fetch(srcUrl);
+      const arr = await resp.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await ctx.decodeAudioData(arr);
+      const wavBlob = encodeWavFromAudioBuffer(decoded);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(wavBlob);
+      a.download = `${name}.wav`;
+      a.click();
+    } catch {
+      setDlError('Browser CORS or codec prevented direct audio extraction from remote CDN; download MP4 first, then drop the file below to extract WAV.');
+    }
+  };
 
   // 1. Grid Splitter
   const [gridRows, setGridRows] = useState(3);
@@ -139,6 +222,7 @@ export default function InstaCreatorStudio() {
   };
 
   const tools = [
+    ['downloader', 'Reel Link Downloader'],
     ['grid', '3×3 Grid Splitter'],
     ['reels', 'Reels Safe-Zone'],
     ['bio', 'Bio & Fonts'],
@@ -173,6 +257,73 @@ export default function InstaCreatorStudio() {
       </div>
 
       <div style={{ padding: 20, borderRadius: 14, border: '1px solid rgba(148,163,184,0.25)', background: 'rgba(15,23,42,0.45)' }}>
+        {tool === 'downloader' && (
+          <div>
+            <h3>Instagram Reel &amp; Video Link Downloader (Multi-Format)</h3>
+            <p style={{ opacity: 0.78, fontSize: 13 }}>
+              Paste a public Instagram Reel or Post link to inspect &amp; download in <strong>MP4 Video</strong> or extract <strong>Audio (.WAV)</strong> locally.
+            </p>
+            <form onSubmit={fetchReel} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+              <input
+                className="mint-input"
+                style={{ flex: 1, minWidth: 240 }}
+                placeholder="https://www.instagram.com/reel/..."
+                value={reelUrl}
+                onChange={(e) => setReelUrl(e.target.value)}
+              />
+              <select className="mint-select" value={dlFormat} onChange={(e) => setDlFormat(e.target.value)}>
+                <option value="mp4">MP4 (HD Video)</option>
+                <option value="wav">WAV (Audio Track)</option>
+              </select>
+              <button type="submit" className="nav-tab-btn active" disabled={dlBusy}>
+                {dlBusy ? 'Fetching…' : 'Fetch Reel'}
+              </button>
+            </form>
+
+            {dlError && (
+              <div style={{ padding: 12, borderRadius: 10, border: '1px solid rgba(248,113,113,0.4)', background: 'rgba(239,68,68,0.08)', marginBottom: 12, fontSize: 13 }}>
+                {dlError}
+              </div>
+            )}
+
+            {dlData?.videoUrl && (
+              <div style={{ marginBottom: 14 }}>
+                {dlData.title && <strong style={{ display: 'block', marginBottom: 8 }}>{dlData.title}</strong>}
+                <video src={dlData.videoUrl} controls style={{ width: '100%', maxHeight: 320, borderRadius: 10, marginBottom: 10 }} />
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a href={dlData.videoUrl} target="_blank" rel="noreferrer" download="instagram-reel.mp4" className="nav-tab-btn active" style={{ textDecoration: 'none' }}>
+                    Download MP4 Video
+                  </a>
+                  <button type="button" className="nav-tab-btn" onClick={() => extractAudioFromUrl(dlData.videoUrl)}>
+                    Extract Audio (.WAV)
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div style={{ paddingTop: 12, borderTop: '1px dashed rgba(148,163,184,0.28)' }}>
+              <small style={{ display: 'block', opacity: 0.78, marginBottom: 6 }}>
+                Or load any saved Reel/Video file from your device to extract Audio (.WAV) offline:
+              </small>
+              <input
+                type="file"
+                accept="video/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) setLocalVideoUrl(URL.createObjectURL(f));
+                }}
+              />
+              {localVideoUrl && (
+                <div style={{ marginTop: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button type="button" className="nav-tab-btn active" onClick={() => extractAudioFromUrl(localVideoUrl, 'saved-reel-audio')}>
+                    Download Extracted Audio (.WAV)
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {tool === 'grid' && (
           <div>
             <h3>3×3 / 3×2 Profile Grid Splitter</h3>
