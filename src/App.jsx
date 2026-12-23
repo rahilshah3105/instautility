@@ -1371,6 +1371,9 @@ function App() {
               <FaInstagram className="logo-icon" />
               <h1>Instagram Connections Analyzer</h1>
             </div>
+            <a href="https://mintkit.onrender.com/" target="_blank" rel="noopener noreferrer" className="nav-tab-btn">
+              ToolTrove ↗
+            </a>
           </div>
         </header>
         <div className="error-message">
@@ -1456,6 +1459,9 @@ function App() {
             </button>
             <a className="nav-tab-btn" href="/privacy.html">
               Privacy Policy
+            </a>
+            <a className="nav-tab-btn" href="https://mintkit.onrender.com/" target="_blank" rel="noopener noreferrer">
+              ToolTrove ↗
             </a>
           </nav>
 
@@ -2502,6 +2508,9 @@ function App() {
             </a>
             <a className="footer-link-btn" href="/contact.html">
               Contact
+            </a>
+            <a className="footer-link-btn" href="https://mintkit.onrender.com/" target="_blank" rel="noopener noreferrer">
+              ToolTrove
             </a>
           </div>
 
