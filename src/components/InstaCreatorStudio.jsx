@@ -85,8 +85,8 @@ export default function InstaCreatorStudio() {
     setDlError('');
     setDlData(null);
     const trimmed = reelUrl.trim();
-    if (!/^https:\/\/(www\.)?instagram\.com\/(reel|reels|p|tv)\//i.test(trimmed)) {
-      setDlError('Paste a valid public Instagram Reel or Post URL (e.g. https://www.instagram.com/reel/...).');
+    if (!/^https:\/\/(www\.|m\.)?instagram\.com\/(reel|reels|p|tv|share)\//i.test(trimmed)) {
+      setDlError('Paste a valid public Instagram Reel, Post, or Share URL (e.g. https://www.instagram.com/reel/... or /share/...).');
       return;
     }
     setDlBusy(true);
@@ -97,7 +97,8 @@ export default function InstaCreatorStudio() {
       if (!r.ok || !data.ok) {
         setDlError(data.error || 'Instagram blocked unauthenticated access (login wall or rate limit).');
       } else {
-        setDlData(data);
+        const mediaSrc = data.proxyUrl ? `${apiBase}${data.proxyUrl}` : data.videoUrl;
+        setDlData({ ...data, mediaSrc });
       }
     } catch {
       setDlError('Could not reach media inspector backend. You can still load a saved Reel file below to extract Audio (.WAV) or WebM.');
@@ -290,12 +291,12 @@ export default function InstaCreatorStudio() {
             {dlData?.videoUrl && (
               <div style={{ marginBottom: 14 }}>
                 {dlData.title && <strong style={{ display: 'block', marginBottom: 8 }}>{dlData.title}</strong>}
-                <video src={dlData.videoUrl} controls style={{ width: '100%', maxHeight: 320, borderRadius: 10, marginBottom: 10 }} />
+                <video src={dlData.mediaSrc || dlData.videoUrl} controls style={{ width: '100%', maxHeight: 320, borderRadius: 10, marginBottom: 10 }} />
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <a href={dlData.videoUrl} target="_blank" rel="noreferrer" download="instagram-reel.mp4" className="nav-tab-btn active" style={{ textDecoration: 'none' }}>
+                  <a href={dlData.mediaSrc || dlData.videoUrl} target="_blank" rel="noreferrer" download="instagram-reel.mp4" className="nav-tab-btn active" style={{ textDecoration: 'none' }}>
                     Download MP4 Video
                   </a>
-                  <button type="button" className="nav-tab-btn" onClick={() => extractAudioFromUrl(dlData.videoUrl)}>
+                  <button type="button" className="nav-tab-btn" onClick={() => extractAudioFromUrl(dlData.mediaSrc || dlData.videoUrl)}>
                     Extract Audio (.WAV)
                   </button>
                 </div>
