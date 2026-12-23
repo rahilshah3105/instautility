@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MintSelect } from '../mint-ui';
 
 const STYLERS = {
   normal: (s) => s,
@@ -271,10 +272,10 @@ export default function InstaCreatorStudio() {
                 value={reelUrl}
                 onChange={(e) => setReelUrl(e.target.value)}
               />
-              <select className="mint-select" value={dlFormat} onChange={(e) => setDlFormat(e.target.value)}>
+              <MintSelect value={dlFormat} onChange={(e) => setDlFormat(e.target.value)}>
                 <option value="mp4">MP4 (HD Video)</option>
                 <option value="wav">WAV (Audio Track)</option>
-              </select>
+              </MintSelect>
               <button type="submit" className="nav-tab-btn active" disabled={dlBusy}>
                 {dlBusy ? 'Fetching…' : 'Fetch Reel'}
               </button>
@@ -329,11 +330,11 @@ export default function InstaCreatorStudio() {
             <h3>3×3 / 3×2 Profile Grid Splitter</h3>
             <p style={{ opacity: 0.75, fontSize: 13 }}>Split a photo into crisp grid tiles. Upload tile #9 first down to #1 on Instagram.</p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-              <select className="mint-select" value={gridRows} onChange={(e) => setGridRows(+e.target.value)}>
+              <MintSelect value={gridRows} onChange={(e) => setGridRows(+e.target.value)}>
                 <option value={3}>3×3 (9 Tiles)</option>
                 <option value={2}>3×2 (6 Tiles)</option>
                 <option value={1}>3×1 (3 Banner Tiles)</option>
-              </select>
+              </MintSelect>
               <input type="file" accept="image/*" onChange={onGridFile} />
             </div>
             {tiles.length > 0 && (
